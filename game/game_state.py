@@ -21,6 +21,7 @@ class GameState:
 
         self.board = make_move(self.board, move, self.current_player)
         self.move_history.append({"player": self.current_player, "move": move})
+        self.consecutive_passes = 0
         self.current_player = WHITE if self.current_player == BLACK else BLACK
         self.update_game_status()
 
