@@ -15,10 +15,13 @@ from utils.helpers import format_player_name, pixel_to_board
 
 BOARD_ORIGIN: tuple[int, int] = (40, 80)
 CELL_SIZE: int = 56
+MIN_WINDOW_WIDTH: int = 760
+MIN_WINDOW_HEIGHT: int = 560
 
 WINDOW_BG_COLOR: tuple[int, int, int] = (24, 48, 32)
 TEXT_COLOR: tuple[int, int, int] = (245, 245, 245)
 SUBTEXT_COLOR: tuple[int, int, int] = (200, 220, 200)
+ERROR_TEXT_COLOR: tuple[int, int, int] = (255, 110, 110)
 BUTTON_BG_COLOR: tuple[int, int, int] = (60, 90, 70)
 BUTTON_HOVER_COLOR: tuple[int, int, int] = (85, 125, 95)
 
@@ -43,10 +46,22 @@ class GameWindow:
     """Main Pygame application window managing menu and game screens."""
 
     def __init__(self, width: int = 800, height: int = 600) -> None:
-        if isinstance(width, bool) or not isinstance(width, int) or width <= 0:
-            raise ValueError("width must be a positive integer.")
-        if isinstance(height, bool) or not isinstance(height, int) or height <= 0:
-            raise ValueError("height must be a positive integer.")
+        if (
+            isinstance(width, bool)
+            or not isinstance(width, int)
+            or width < MIN_WINDOW_WIDTH
+        ):
+            raise ValueError(
+                f"width must be an integer >= {MIN_WINDOW_WIDTH}."
+            )
+        if (
+            isinstance(height, bool)
+            or not isinstance(height, int)
+            or height < MIN_WINDOW_HEIGHT
+        ):
+            raise ValueError(
+                f"height must be an integer >= {MIN_WINDOW_HEIGHT}."
+            )
 
         self.width: int = width
         self.height: int = height
@@ -332,6 +347,16 @@ class GameWindow:
 
         status_surf = self.info_font.render(status_text, True, TEXT_COLOR)
         self.screen.blit(status_surf, (panel_x, 260))
+
+        if self.ai_error is not None:
+            err_surf = self.info_font.render(
+                "AI Error: Move failed.", True, ERROR_TEXT_COLOR
+            )
+            hint_surf = self.info_font.render(
+                "Restart or Main Menu.", True, SUBTEXT_COLOR
+            )
+            self.screen.blit(err_surf, (panel_x, 308))
+            self.screen.blit(hint_surf, (panel_x, 338))
 
         self.restart_button.draw(self.screen, mouse_pos)
         self.menu_button.draw(self.screen, mouse_pos)
